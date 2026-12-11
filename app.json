@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Kirana Neighbours",
+    "slug": "kirana-neighbours",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": { "backgroundColor": "#FFFFFF" },
+    "android": {
+      "package": "in.kirananeighbours.customer",
+      "versionCode": 1,
+      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]
+    },
+    "ios": { "bundleIdentifier": "in.kirananeighbours.customer" }
+  }
+}
