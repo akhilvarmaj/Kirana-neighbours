@@ -49,7 +49,7 @@ app.post('/api/customer/register', registrationLimiter, async (req, res) => {
   try {
     await client.query('BEGIN');
     const customer = await client.query(
-      'INSERT INTO customers (phone_e164, full_name) VALUES ($1, $2) ON CONFLICT (phone_e164) DO NOTHING RETURNING id, phone_e164, full_name, preferred_language, created_at',
+      'INSERT INTO customers (phone_e164, full_name) VALUES ($1, $2) RETURNING id, phone_e164, full_name, preferred_language, created_at',
       [normalizedPhone, fullName],
     );
     if (!customer.rowCount) {
@@ -76,7 +76,7 @@ app.post('/api/customer/register', registrationLimiter, async (req, res) => {
 app.get('/api/customer/me', requireCustomer, async (req, res) => {
   try {
     const result = await pool.query(
-      'SELECT id, full_name, phone_e164, preferred_language, created_at, FALSE AS phone_verified FROM customers WHERE id = $1',
+      'SELECT id, full_name, phone_e164, preferred_language, created_at, phone_verified FROM customers WHERE id = $1',
       [req.customerId],
     );
     if (!result.rowCount) return res.status(404).json({ error: 'Customer profile not found.' });
