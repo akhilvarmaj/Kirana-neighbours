@@ -2,51 +2,35 @@
 
 A neighbourhood grocery marketplace connecting customers with local Kirana stores.
 
-## Customer App — first milestone
+## Current project
 
-This repository contains the first Android-first customer app foundation, built with React Native, Expo and TypeScript.
+- **Customer app:** React Native + Expo + TypeScript. See `App.tsx`.
+- **Backend API:** Node.js + Express + PostgreSQL. See `backend/`.
+- **Database:** Portable PostgreSQL schema and versioned SQL migrations.
+- **Payments:** Pilot is pay-at-store only; no payment gateway is included.
 
-### Included
+## Customer app prototype
 
-- Home screen and category browsing
-- Search across a small sample product catalogue
-- Shopping list with catalogue items
-- Custom/free-text item entry and editable quantities
-- Basket tab and item count
-- Quotation comparison preview with a clearly labelled sample-data warning
-- Order status placeholder and customer journey explanation
-- Profile and English/Kannada language toggle placeholder
-- Bottom navigation: Home, Basket, Quotes, Orders and Profile
-- Expo EAS build profiles for internal APK testing and production Android App Bundle
+The first mobile UI milestone includes Home, catalogue search, category browsing, a shopping list, custom item entry, editable quantities, quotation preview, orders placeholder and profile/language placeholder.
 
-### Important limitations
+Sample stores and prices in the quotation screen are illustrative only.
 
-This is a front-end prototype. Sample store names and quotation amounts are not live offers. Location detection, customer accounts/OTP, real store discovery, server-side enquiries, negotiations, pickup scheduling, push notifications, offline sync and payment integrations are not connected yet.
+## Backend foundation
 
-The pilot is designed for pay-at-store; this app does not collect online payments.
+The backend currently provides:
+- `GET /health` — API/database health check.
+- `GET /api/stores?lat=12.8&lng=77.6&radiusKm=3.5` — approved stores near a coordinate.
+- PostgreSQL migration for customers, stores and approval, saved lists, enquiries, quotes and negotiation history, store-specific orders, pickup slots and OTP challenge records.
 
-## Run on Android
+See [backend setup instructions](backend/README.md).
 
-1. Install Node.js LTS on a computer.
-2. Clone this repository and open the project folder.
-3. Run `npm install`.
-4. Run `npx expo start`.
-5. Install Expo Go on your Android phone and scan the QR code.
+## Not yet live
 
-## Build an installable APK
+No production backend or database is deployed or connected. OTP/SMS delivery, customer sessions, protected enquiry submission, real store quotations, store app, notifications and offline sync remain future implementation work. Do not use this prototype to submit real customer personal data.
 
-1. Install the EAS CLI: `npm install -g eas-cli`.
-2. Sign in: `eas login`.
-3. Configure the project: `eas build:configure`.
-4. Build a preview APK: `eas build --platform android --profile preview`.
+## Architecture principles
 
-Expo's build service has usage quotas and may require waiting or a paid plan depending on current account limits.
-
-## Planned architecture
-
-- Customer and Kirana apps: React Native + Expo
-- Admin dashboard: Next.js
-- Backend: API-first service
-- Database: PostgreSQL with version-controlled migrations
-
-Mobile apps will communicate with the backend API rather than depending directly on database-provider-specific tables, keeping future database migration practical.
+- Apps communicate through an API; never embed database credentials in mobile apps.
+- Use standard PostgreSQL and version-controlled SQL migrations.
+- Keep data access behind the backend to make database hosting migration practical.
+- Store approvals are required before a store can receive customer enquiries.
