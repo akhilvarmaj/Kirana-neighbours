@@ -11,26 +11,31 @@ A neighbourhood grocery marketplace connecting customers with local Kirana store
 
 ## Customer app prototype
 
-The first mobile UI milestone includes Home, catalogue search, category browsing, a shopping list, custom item entry, editable quantities, quotation preview, orders placeholder and profile/language placeholder.
+The mobile UI includes Home, catalogue search, category browsing, shopping list, custom item entry, editable quantities, quotation preview, orders placeholder and a customer profile registration screen. Sample stores and prices are illustrative only.
 
-Sample stores and prices in the quotation screen are illustrative only.
+## Authentication implemented in code
 
-## Backend foundation
+The profile screen collects a customer's name and Indian mobile number. SMS OTP is deferred. The backend creates a random 30-day device session; the app stores its token using Expo SecureStore. The phone number is explicitly marked unverified and is not used as proof of identity. There is no account recovery after app reinstall yet.
 
-The backend currently provides:
+See [authentication plan](docs/AUTHENTICATION_PLAN.md) and [backend setup](backend/README.md).
+
+## Backend endpoints
+
 - `GET /health` — API/database health check.
+- `POST /api/customer/register` — create profile and device session.
+- `GET /api/customer/me` — read the current device's profile.
+- `POST /api/customer/logout` — revoke the current device session.
 - `GET /api/stores?lat=12.8&lng=77.6&radiusKm=3.5` — approved stores near a coordinate.
-- PostgreSQL migration for customers, stores and approval, saved lists, enquiries, quotes and negotiation history, store-specific orders, pickup slots and OTP challenge records.
 
-See [backend setup instructions](backend/README.md).
+Database migrations add session storage and keep unverified phone numbers non-unique to prevent phone-number squatting before verification.
 
-## Authentication decision
+## Free-tier policy
 
-The pilot will collect customer phone numbers but defer SMS OTP. Phone numbers are unverified contact details until a secure verification flow is added; they must not be treated as proof of identity. See [authentication plan](docs/AUTHENTICATION_PLAN.md). No paid SMS provider is included.
+The pilot target remains ₹0 recurring software spend. No paid SMS, payment gateway, AI API or analytics service is included. See [free-tier policy](docs/FREE_TIER_POLICY.md). Provider quotas and availability limits still apply.
 
 ## Not yet live
 
-No production backend or database is deployed or connected. OTP/SMS delivery, customer sessions, protected enquiry submission, real store quotations, store app, notifications and offline sync remain future implementation work. Do not use this prototype to submit real customer personal data.
+No production backend or database is deployed or connected. The app requires `EXPO_PUBLIC_API_URL` to use registration. Apply migrations 001–003 before starting the updated API. Do not use the prototype to submit real customer personal data until deployment, TLS, privacy notices, security testing and backup procedures are complete.
 
 ## Architecture principles
 
