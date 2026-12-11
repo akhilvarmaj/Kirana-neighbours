@@ -26,19 +26,18 @@ app.get('/api/stores', async (req, res) => {
   }
   try {
     const result = await pool.query(
-      `SELECT id, name, address, phone, latitude, longitude,
-        (6371 * acos(LEAST(1, GREATEST(-1,
-          cos(radians($1)) * cos(radians(latitude)) *
-          cos(radians(longitude) - radians($2)) +
-          sin(radians($1)) * sin(radians(latitude))
-        )))) AS distance_km
-       FROM stores
-       WHERE status = 'approved' AND latitude IS NOT NULL AND longitude IS NOT NULL
-       HAVING (6371 * acos(LEAST(1, GREATEST(-1,
-          cos(radians($1)) * cos(radians(latitude)) *
-          cos(radians(longitude) - radians($2)) +
-          sin(radians($1)) * sin(radians(latitude))
-       )))) <= $3
+      `SELECT id, name, address, phone, latitude, longitude, distance_km
+       FROM (
+         SELECT id, name, address, phone, latitude, longitude,
+           (6371 * acos(LEAST(1, GREATEST(-1,
+             cos(radians($1)) * cos(radians(latitude)) *
+             cos(radians(longitude) - radians($2)) +
+             sin(radians($1)) * sin(radians(latitude))
+           )))) AS distance_km
+         FROM stores
+         WHERE status = 'approved' AND latitude IS NOT NULL AND longitude IS NOT NULL
+       ) AS nearby
+       WHERE distance_km <= $3
        ORDER BY distance_km ASC
        LIMIT 50`,
       [lat, lng, radiusKm],
