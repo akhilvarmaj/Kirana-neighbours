@@ -5,12 +5,22 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "splash": { "backgroundColor": "#FFFFFF" },
+    "splash": {
+      "backgroundColor": "#FFFFFF"
+    },
+    "plugins": [
+      "expo-secure-store"
+    ],
     "android": {
       "package": "in.kirananeighbours.customer",
       "versionCode": 1,
-      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
     },
-    "ios": { "bundleIdentifier": "in.kirananeighbours.customer" }
+    "ios": {
+      "bundleIdentifier": "in.kirananeighbours.customer"
+    }
   }
 }
