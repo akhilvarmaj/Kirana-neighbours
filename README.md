@@ -24,6 +24,10 @@ The backend currently provides:
 
 See [backend setup instructions](backend/README.md).
 
+## Authentication decision
+
+The pilot will collect customer phone numbers but defer SMS OTP. Phone numbers are unverified contact details until a secure verification flow is added; they must not be treated as proof of identity. See [authentication plan](docs/AUTHENTICATION_PLAN.md). No paid SMS provider is included.
+
 ## Not yet live
 
 No production backend or database is deployed or connected. OTP/SMS delivery, customer sessions, protected enquiry submission, real store quotations, store app, notifications and offline sync remain future implementation work. Do not use this prototype to submit real customer personal data.
