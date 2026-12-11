@@ -40,10 +40,10 @@ function App() {
 
   const saveProfile = async () => {
     const name = profileName.trim();
-    const digits = profilePhone.replace(/[\\s()-]/g, '');
+    const digits = profilePhone.replace(/[\s()-]/g, '');
     const phone = digits.startsWith('+') ? digits : digits.startsWith('91') && digits.length === 12 ? '+' + digits : '+91' + digits;
     if (name.length < 2) { setProfileError('Enter your name (at least 2 characters).'); return; }
-    if (!/^\\+91[6-9]\\d{9}$/.test(phone)) { setProfileError('Enter a valid 10-digit Indian mobile number.'); return; }
+    if (!/^\+91[6-9]\d{9}$/.test(phone)) { setProfileError('Enter a valid 10-digit Indian mobile number.'); return; }
     setProfileBusy(true); setProfileError('');
     try { const saved = await registerCustomer(name, phone); setCustomer(saved); setProfileName(''); setProfilePhone(''); }
     catch (error) { setProfileError(error instanceof Error ? error.message : 'Could not save your profile.'); }
