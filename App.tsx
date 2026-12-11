@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from 'react-native';
 import { colors } from './src/theme';
 import { products, Product } from './src/data';
+import { CustomerProfile, getSavedCustomer, logoutCustomer, registerCustomer } from './src/api/client';
 
 type Tab = 'Home' | 'Basket' | 'Quotes' | 'Orders' | 'Profile';
 type BasketLine = { product: Product; quantity: number; custom?: boolean };
@@ -29,6 +30,29 @@ function App() {
   const [quoteSent, setQuoteSent] = useState(false);
   const [acceptedQuote, setAcceptedQuote] = useState(false);
   const [category, setCategory] = useState('All');
+  const [customer, setCustomer] = useState<CustomerProfile | null>(null);
+  const [profileName, setProfileName] = useState('');
+  const [profilePhone, setProfilePhone] = useState('');
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [profileError, setProfileError] = useState('');
+
+  useEffect(() => { getSavedCustomer().then(setCustomer).catch(() => setCustomer(null)); }, []);
+
+  const saveProfile = async () => {
+    const name = profileName.trim();
+    const digits = profilePhone.replace(/[\\s()-]/g, '');
+    const phone = digits.startsWith('+') ? digits : digits.startsWith('91') && digits.length === 12 ? '+' + digits : '+91' + digits;
+    if (name.length < 2) { setProfileError('Enter your name (at least 2 characters).'); return; }
+    if (!/^\\+91[6-9]\\d{9}$/.test(phone)) { setProfileError('Enter a valid 10-digit Indian mobile number.'); return; }
+    setProfileBusy(true); setProfileError('');
+    try { const saved = await registerCustomer(name, phone); setCustomer(saved); setProfileName(''); setProfilePhone(''); }
+    catch (error) { setProfileError(error instanceof Error ? error.message : 'Could not save your profile.'); }
+    finally { setProfileBusy(false); }
+  };
+
+  const signOut = async () => {
+    try { await logoutCustomer(); } finally { setCustomer(null); setProfileName(''); setProfilePhone(''); }
+  };
 
   const totalItems = basket.reduce((sum, line) => sum + line.quantity, 0);
   const filteredProducts = useMemo(() => products.filter(p => (category === 'All' || p.category === category) && p.name.toLowerCase().includes(search.toLowerCase())), [category, search]);
@@ -111,8 +135,25 @@ function App() {
   </ScrollView>;
 
   const Profile = () => <ScrollView contentContainerStyle={styles.page}>
-    <Text style={styles.screenTitle}>Profile</Text><Text style={styles.screenSub}>Your account and shopping preferences.</Text>
-    <View style={styles.profileCard}><View style={styles.profileAvatar}><Text style={{ fontSize: 26 }}>👤</Text></View><Text style={styles.storeName}>Welcome to Kirana Neighbours</Text><Text style={styles.productMeta}>Sign-in and household profile will be enabled in a later milestone.</Text></View>
+    <Text style={styles.screenTitle}>Profile</Text><Text style={styles.screenSub}>Your contact details and shopping preferences.</Text>
+    {customer ? <View style={styles.profileCard}>
+      <View style={styles.profileAvatar}><Text style={{ fontSize: 26 }}>👤</Text></View>
+      <Text style={styles.storeName}>{customer.full_name}</Text>
+      <Text style={styles.productMeta}>{customer.phone_e164}</Text>
+      <View style={styles.unverifiedTag}><Text style={styles.unverifiedText}>PHONE NOT VERIFIED</Text></View>
+      <Text style={styles.profileDisclaimer}>Your number is saved as a contact detail. SMS verification is not enabled yet. This profile is linked to this app installation.</Text>
+      <Button label="Sign out on this device" secondary onPress={signOut} />
+    </View> : <View style={styles.profileForm}>
+      <Text style={styles.sectionTitle}>Create your customer profile</Text>
+      <Text style={styles.profileDisclaimer}>Enter your name and mobile number. We will not send an OTP or charge you for SMS in this pilot.</Text>
+      <Text style={styles.fieldLabel}>Your name</Text>
+      <TextInput value={profileName} onChangeText={setProfileName} placeholder="Enter your full name" autoCapitalize="words" style={styles.profileInput} />
+      <Text style={styles.fieldLabel}>Mobile number</Text>
+      <TextInput value={profilePhone} onChangeText={setProfilePhone} placeholder="10-digit mobile number" keyboardType="phone-pad" maxLength={14} style={styles.profileInput} />
+      <Text style={styles.fieldHint}>India (+91). Your number will remain unverified until SMS OTP is added.</Text>
+      {profileError ? <Text style={styles.profileError}>{profileError}</Text> : null}
+      <Button label={profileBusy ? 'Saving...' : 'Save profile'} onPress={saveProfile} />
+    </View>}
     {[['📍', 'Pickup location', 'Not set'], ['🌐', 'Language', language], ['🔔', 'Notifications', 'Coming soon'], ['🛟', 'Help and support', 'Coming soon']].map(([icon, title, value]) => <TouchableOpacity key={title} style={styles.actionCard} onPress={() => title === 'Language' ? setLanguage(language === 'EN' ? 'ಕನ್ನಡ' : 'EN') : Alert.alert(title, value)}><Text style={styles.actionIcon}>{icon}</Text><View style={{ flex: 1 }}><Text style={styles.actionTitle}>{title}</Text><Text style={styles.actionSub}>{value}</Text></View><Text style={styles.chevron}>›</Text></TouchableOpacity>)}
     <View style={styles.notice}><Text style={styles.noticeTitle}>Pilot payment method</Text><Text style={styles.noticeText}>Pay the store directly when you collect your order. No online payment is taken by this app.</Text></View>
   </ScrollView>;
@@ -192,6 +233,14 @@ const styles = StyleSheet.create({
   stepNumberText: { color: colors.blue, fontWeight: '900' },
   stepText: { flex: 1, color: colors.text, fontSize: 12, lineHeight: 18 },
   profileCard: { alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 20, marginVertical: 12 },
+  profileForm: { borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 16, marginVertical: 12 },
+  fieldLabel: { color: colors.navy, fontSize: 12, fontWeight: '800', marginTop: 14, marginBottom: 6 },
+  profileInput: { color: colors.text, fontSize: 14, borderWidth: 1, borderColor: colors.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11 },
+  fieldHint: { color: colors.muted, fontSize: 10, marginTop: 6, lineHeight: 15 },
+  profileDisclaimer: { color: colors.muted, fontSize: 11, lineHeight: 17, textAlign: 'center', marginTop: 8 },
+  profileError: { color: '#B42318', fontSize: 12, marginTop: 10 },
+  unverifiedTag: { backgroundColor: '#FFF3D6', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, marginTop: 10 },
+  unverifiedText: { color: '#8A5A00', fontSize: 10, fontWeight: '900' },
   profileAvatar: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.blueLight, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   bottomNav: { height: 65, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: '#FFFFFF' },
   navItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
